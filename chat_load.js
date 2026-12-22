@@ -3,21 +3,21 @@ import { check, sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
 
 // Метрики
-const msgSent = new Counter('msg_sent');     // сколько сообщений отправлено
-const msgEchoed = new Counter('msg_echoed'); // сколько вернулось обратно
-const msgLatency = new Trend('msg_latency'); // задержка доставки
-const wsErrors = new Counter('ws_errors');   // обрывы и ошибки
+const msgSent = new Counter('msg_sent');    
+const msgEchoed = new Counter('msg_echoed');
+const msgLatency = new Trend('msg_latency');
+const wsErrors = new Counter('ws_errors');
 
-// Сколько пользователей запускать (передаётся через -e USERS=100)
+
 const USERS = Number(__ENV.USERS || 100);
-const WRITE_DURATION = 60; // секунд каждый VU пишет
+const WRITE_DURATION = 60;
 
 export const options = {
   vus: USERS,
-  duration: '2m', // общий тест 2 минуты, как в задании
+  duration: '2m',
   thresholds: {
-    'msg_latency': ['p(95)<500'], // 95% сообщений быстрее 500 мс
-    'ws_errors':   ['count<1000'],  // ноль обрывов
+    'msg_latency': ['p(95)<500'],
+    'ws_errors':   ['count<1000'],
   },
 };
 
@@ -43,7 +43,6 @@ export default function () {
       console.log(`disconnected: ${username}`);
     });
 
-    // Пишем сообщения в течение WRITE_DURATION секунд
     const endTime = Date.now() + WRITE_DURATION * 1000;
     let i = 0;
     while (Date.now() < endTime) {
@@ -55,7 +54,7 @@ export default function () {
       msgSent.add(1);
       msgLatency.add(Date.now() - start);
       i++;
-      sleep(0.5); // 2 сообщения в секунду → за 60 сек ≈ 120 сообщений (>100 ✅)
+      sleep(0.5);
     }
 
     socket.close();
