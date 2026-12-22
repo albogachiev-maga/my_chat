@@ -2,7 +2,6 @@ import ws from 'k6/ws';
 import { check, sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
 
-// Метрики
 const msgSent = new Counter('msg_sent');    
 const msgEchoed = new Counter('msg_echoed');
 const msgLatency = new Trend('msg_latency');
